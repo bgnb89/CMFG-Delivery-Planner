@@ -171,7 +171,7 @@ function ptab(p,c,ed){const wd=c.days.filter(d=>d.ok),ov=p.ov||{};
 function go(v){S.v=v;if(v==="new"&&!S.D)S.D=newD();render()}
 function render(){$("app").innerHTML=S.v==="new"?vNew():S.v==="act"?vAct():vHome();if(S.v==="new")pv()}
 function vHome(){const P=load(),ids=Object.keys(P);
- return`<h1>Delivery Planner</h1><p class="m">FMCG procurement - forecast to delivery plan, and plan vs actual</p>
+ return`<h1>Bijin's Contract Manufacturing Delivery Planner</h1><p class="m">FMCG procurement - forecast to delivery plan, and plan vs actual</p>
  <div class="g"><button class="card" onclick="S.D=newD();go('new')"><b>1. Create delivery plan</b><span>Monthly forecast to weekly and day-wise plan by vendor, SKU priority and daily capacity</span></button>
  <button class="card" onclick="go('act')"><b>2. Plan vs actual</b><span>Pick or upload a plan, enter daily received cases, see weekly and monthly achievement</span></button></div>
  <h3>Saved plans (this browser)</h3><div class="p">${ids.length?ids.map(i=>`<div class="row" style="margin:4px 0"><div><b>${e(P[i].vendor)}</b> <small>from ${nice(P[i].start)}, ${P[i].lines.length} lines</small></div><div style="flex:0"><button class="s" data-i="${e(i)}" onclick="edit(this.dataset.i)">Edit</button> <button class="s" style="color:var(--r);border-color:var(--r)" data-i="${e(i)}" onclick="del(this.dataset.i)">Delete</button></div></div>`).join(""):'<span class="m">No saved plans yet.</span>'}</div>`}
