@@ -1,0 +1,441 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Delivery Planner</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f7f9;--c:#fff;--t:#1d2433;--m:#667085;--b:#d9dee7;--a:#0b6e4f;--ac:#fff;--r:#b42318}
+*,*:before,*:after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12161d;--c:#1b212b;--t:#e7eaf0;--m:#9aa3b2;--b:#2c3544;--a:#3fb68b;--ac:#06241a;--r:#f97066}}
+:root[data-theme="dark"]{--bg:#12161d;--c:#1b212b;--t:#e7eaf0;--m:#9aa3b2;--b:#2c3544;--a:#3fb68b;--ac:#06241a;--r:#f97066}
+body{margin:0;background:var(--bg);color:var(--t);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h1{margin:0 0 4px;font-size:22px}h2{font-size:19px;margin:8px 0}h3{font-size:15px;margin:18px 0 8px}
+.p{background:var(--c);border:1px solid var(--b);border-radius:10px;padding:14px;margin:12px 0}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.row>div{flex:1;min-width:140px}
+.row.inline{flex-wrap:nowrap}.row.inline>div:first-child{flex:1;min-width:0}.row.inline>div:last-child{flex:0 0 auto;min-width:auto}
+.split-row>div{min-width:110px}
+label{display:block;font-size:12px;color:var(--m);margin-bottom:4px}
+input,select{width:100%;min-height:42px;padding:8px 10px;border:1px solid var(--b);border-radius:8px;background:var(--bg);color:var(--t);font:inherit}
+button,.btn{background:var(--a);color:var(--ac);border:0;border-radius:8px;min-height:42px;padding:10px 14px;font:inherit;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center;touch-action:manipulation}
+button.s,.btn.s{background:transparent;color:var(--a);border:1px solid var(--a)}
+button.x{background:transparent;color:var(--r);min-height:34px;min-width:34px;padding:4px 8px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.wkbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.wkbar button{flex:1 1 58px;max-width:90px}
+.daynav{display:flex;gap:8px;align-items:end}
+.daynav>div:first-child{flex:1;min-width:0}
+.daynav button{flex:0 0 auto;min-width:44px;padding:0 12px}
+.card{text-align:left;background:var(--c);color:var(--t);border:1px solid var(--b);padding:18px;display:block;width:100%}.card b{display:block;font-size:16px;margin-bottom:4px}.card span{color:var(--m);font-weight:400;display:block}
+.sc{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--b);border-radius:8px;background:var(--c)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
+th,td{border-right:1px solid var(--b);border-bottom:1px solid var(--b);padding:6px 8px;text-align:right;white-space:nowrap}
+th:last-child,td:last-child{border-right:0}
+tr:last-child td{border-bottom:0}
+th{background:var(--bg);font-weight:600}
+td:first-child,th:first-child,td:nth-child(2),td:nth-child(3){text-align:left}
+.tot td{font-weight:600;background:var(--bg)}
+.stk{position:sticky;left:0;z-index:2;background:var(--c);box-shadow:2px 0 5px rgba(0,0,0,.06)}
+th.stk{z-index:3;background:var(--bg)}
+th.hb.stk{background:#1f4e78;color:#fff}
+.tot td.stk{background:var(--bg)}
+small,.m{color:var(--m)}.err{color:var(--r)}
+.chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--b);border-radius:18px;padding:3px 4px 3px 12px;margin:4px 4px 0 0;background:var(--bg)}
+td input{width:84px;min-height:38px;padding:6px;text-align:right}
+td select{min-width:86px;min-height:38px;padding:4px 6px}
+#msg{display:none;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:15;background:var(--c);border:1px solid var(--a);border-radius:10px;padding:12px 14px;box-shadow:0 4px 16px #0004}#msg.err{color:var(--r);border-color:var(--r)}
+#msg .mbtns{display:inline-flex;gap:8px;margin-left:8px;margin-top:6px}
+th.hb{background:#1f4e78;color:#fff}th.wa{background:#2e7d32;color:#fff}th.ma{background:#c55a11;color:#fff}td.wa{background:#e8f5e9;color:#1d2433}td.ma{background:#fbe9db;color:#1d2433}td.c,th.c{text-align:center}.pi{width:64px;padding:5px;text-align:right}.ed{background:#fff3cd!important;color:#1d2433!important}
+.plan-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--b)}
+.plan-row:last-child{border-bottom:0;padding-bottom:0}
+.plan-acts{display:flex;gap:8px}
+.modal{display:none;position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.62);padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));align-items:center;justify-content:center}
+.modal.open{display:flex}
+.mbox{background:var(--c);border:1px solid var(--b);border-radius:12px;max-width:960px;width:100%;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.3)}
+.mhead{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--b)}
+.mbody{padding:12px;overflow:auto;flex:1;background:var(--bg);text-align:center}
+.mbody img{max-width:100%;height:auto;border:1px solid var(--b);border-radius:6px;background:#fff}
+.mfoot{padding:12px 14px;border-top:1px solid var(--b);display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+@media(max-width:640px){
+  main{padding:12px}
+  .p{padding:12px;margin:10px 0}
+  input,select,button,.btn{font-size:16px}
+  .row>div{min-width:100%}
+  .split-row>div{min-width:calc(50% - 6px)}
+  .btns>button,.btns>.btn{flex:1 1 calc(50% - 4px)}
+  .stk{max-width:142px;white-space:normal;line-height:1.25;font-size:12px}
+  td input{width:76px;font-size:16px}
+  td select{font-size:15px}
+  .pi{width:60px;font-size:15px}
+  .plan-acts{width:100%}
+  .plan-acts button{flex:1}
+  .mfoot .btns{width:100%;margin:0}
+}
+</style></head><body><main id="app"></main><div id="msg"></div>
+<div id="shotModal" class="modal" onclick="if(event.target===this)closeShot()">
+  <div class="mbox">
+    <div class="mhead"><b id="shotTitle">Week Plan Screenshot</b><button class="s" onclick="closeShot()">Close</button></div>
+    <div class="mbody"><img id="shotImg" alt="Week Plan Screenshot"></div>
+    <div class="mfoot">
+      <small>Tip: On mobile, tap Share / Save to Photos or long-press the image.</small>
+      <div class="btns" style="margin:0">
+        <button onclick="dlShot()">Download PNG</button>
+        <button id="shotShareBtn" class="s" onclick="shShot()">Share / Save Image</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+<script>
+// ===== EDIT HERE: SKU master [code, name, category, units per case, net weight per unit (KG)] =====
+const SKUS=[
+["ASFTP05","Asafoetida Powder 50g","Ingredients",200,0.05],
+["BMP10","Biriyani Masala 100g","Masalas & Spices",150,0.1],
+["CATA1","Chakki Fresh Atta 1kg","Flours",15,1],
+["CATA2","Chakki Fresh Atta 2kg","Flours",6,2],
+["CATA5","Chakki Fresh Atta 5kg","Flours",4,5],
+["CHM10","Chicken Masala 100g","Masalas & Spices",150,0.1],
+["CIP10","Chilli Powder 100g","Masalas & Spices",150,0.1],
+["CHP25","Chilli Powder 250g","Masalas & Spices",60,0.25],
+["COP10","Coriander Powder 100g","Masalas & Spices",150,0.1],
+["COP25","Coriander Powder 250g","Masalas & Spices",60,0.25],
+["CNF15","Corn Flour 150g","Ingredients",24,0.15],
+["CNF35","Corn Flour 350g","Ingredients",12,0.35],
+["CPU05","Corn Puttu Podi  500g","Flours",30,0.5],
+["CM100","Cut Mango  Pickle 100g","Pickles",24,0.1],
+["CM150","Cut Mango  Pickle 150g","Pickles",24,0.15],
+["CM200","Cut Mango  Pickle 200g","Pickles",24,0.2],
+["CM400","Cut Mango  Pickle 400g","Pickles",12,0.4],
+["CM500","Cut Mango Pickle 500g","Pickles",12,0.5],
+["CM900","Cut Mango Pickle 900g","Pickles",12,0.9],
+["DA150","Dates  Pickle 150g","Pickles",24,0.15],
+["DA200","Dates  Pickle 200g","Pickles",24,0.2],
+["DA400","Dates  Pickle 400g","Pickles",12,0.4],
+["FGVIN01","Double Horse Vinegar 1ltr","Ingredients",12,1],
+["FGVIN05","Double Horse Vinegar 500ml","Ingredients",24,0.5],
+["EGM10","Egg Roast Masala 100g","Masalas & Spices",150,0.1],
+["FP150","Fish  Pickle 150g","Pickles",24,0.15],
+["FP200","Fish  Pickle 200g","Pickles",24,0.2],
+["FP400","Fish  Pickle 400g","Pickles",12,0.4],
+["FHM10","Fish Masala 100g","Masalas & Spices",150,0.1],
+["FP500","Fish Pickle 500g","Pickles",12,0.5],
+["GMA50","Garam Masala 50g","Masalas & Spices",300,0.05],
+["GAPE2","Garlic Paste 200g","Ingredients",12,0.2],
+["GA150","Garlic Pickle 150g","Pickles",24,0.15],
+["GA200","Garlic Pickle 200g","Pickles",24,0.2],
+["GA400","Garlic Pickle 400g","Pickles",12,0.4],
+["GA500","Garlic Pickle 500g","Pickles",12,0.5],
+["GI150","Ginger  Pickle 150g","Pickles",24,0.15],
+["GI400","Ginger  Pickle 400g","Pickles",12,0.4],
+["GNGRC15","Ginger Coffee 150g","Ingredients",24,0.15],
+["GGPE2","Ginger Garlic Paste 200g","Ingredients",12,0.2],
+["HS400","Hot &Sweet Lime Pickle 400g","Pickles",12,0.4],
+["TMPE2P","Indian Tamarind 200g","Ingredients",50,0.2],
+["TMPE5","Indian Tamarind 500g","Ingredients",20,0.5],
+["JP400","Jaggery Powder 400g","Ingredients",12,0.4],
+["JP500","Jaggery Powder 500g","Ingredients",24,0.5],
+["JP600","Jaggery Powder 600g","Ingredients",12,0.6],
+["MM400","Kaduku Mango Pickle 400g","Pickles",12,0.4],
+["KC100","Kashmiri Chilli Powder 100g","Masalas & Spices",150,0.1],
+["KC250","Kashmiri Chilli Powder 250g","Masalas & Spices",60,0.25],
+["LM100","Lime  Pickle 100g","Pickles",24,0.1],
+["LM150","Lime  Pickle 150g","Pickles",24,0.15],
+["LM200","Lime  Pickle 200g","Pickles",24,0.2],
+["LM400","Lime  Pickle 400g","Pickles",12,0.4],
+["LM900","Lime  Pickle 900g","Pickles",12,0.9],
+["LM500","Lime Pickle 500g","Pickles",12,0.5],
+["LVER40","Long Vermicelly 400g","Flours",50,0.4],
+["MAI01","Maida 1kg","Flours",15,1],
+["MA500","Maida 500g","Flours",30,0.5],
+["MTM10","Meat Masala 100g","Masalas & Spices",150,0.1],
+["PAD01","Pappadam 100g","Ingredients",40,0.1],
+["PPP10","Pepper Powder 100g","Masalas & Spices",150,0.1],
+["PP50","Pepper Powder 50g","Masalas & Spices",300,0.05],
+["PPW10","Pickle Powder 100g","Masalas & Spices",150,0.1],
+["PR150","Prawn Pickle 150g","Pickles",24,0.15],
+["PR200","Prawn Pickle 200g","Pickles",24,0.2],
+["PR400","Prawn Pickle 400g","Pickles",12,0.4],
+["PR500","Prawn Pickle 500g","Pickles",12,0.5],
+["RGPU5","Ragi Puttupodi 500g","Flours",30,0.5],
+["RMM10","Rasam Powder 100g","Masalas & Spices",150,0.1],
+["FGRAD02","Ribbon Ada 200g","Flours",15,0.2],
+["ADA2M","Rice Palada 200g","Flours",100,0.2],
+["ADA5M","Rice Palada 500g","Flours",30,0.5],
+["RGN1K","Roasted Ragi Powder 1Kg","Flours",15,1],
+["RGIP5","Roasted Ragi Powder 500g","Flours",30,0.5],
+["SMP10","Sambar Powder 100g","Masalas & Spices",150,0.1],
+["TM150","Tender Mango  Pickle 150g","Pickles",24,0.15],
+["TM200","Tender Mango Pickle 200g","Pickles",24,0.2],
+["TM400","Tender Mango  Pickle 400g","Pickles",12,0.4],
+["TM500","Tender Mango Pickle 500g","Pickles",12,0.5],
+["TUP10","Turmeric Powder 100g","Masalas & Spices",150,0.1],
+["TUP25","Turmeric Powder 250g","Masalas & Spices",60,0.25],
+["VGM10","Vegetable  Masala 100g","Masalas & Spices",150,0.1],
+["WPP05","Wheat Puttu Podi 500g","Flours",30,0.5],
+["BTA01","Black Tamarind 100g","Ingredients",120,0.1]
+];const PLANTS=["Kerala","ROI"]; // EDIT HERE
+// ================================================================================================
+const SKU={};SKUS.forEach(r=>SKU[r[0]]={code:r[0],name:r[1],cat:r[2],upc:r[3],u:r[4],kg:+(r[3]*r[4]).toFixed(4)});
+const BASE={...SKU};
+function reg(p){Object.keys(SKU).forEach(k=>delete SKU[k]);Object.assign(SKU,BASE);const C=p.custom||{};for(const k in C)SKU[k]={code:k,name:C[k].name,cat:BASE[k]?BASE[k].cat:"Uploaded",upc:C[k].upc,u:C[k].u,kg:+(C[k].upc*C[k].u).toFixed(4)}}
+const CATS=[...new Set(SKUS.map(r=>r[2]))],PR={P1:0,P2:1,P3:2},EX={P1:2,P2:1.5,P3:1},KEY="fmcgPlans";
+const $=i=>document.getElementById(i),e=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(x){return{}}};
+const store=o=>{try{localStorage.setItem(KEY,JSON.stringify(o));return true}catch(x){toast("Browser storage unavailable - please download the Excel to keep your data.",1);return false}};
+const pd=s=>{const[a,b,c]=s.split("-");return new Date(+a,b-1,+c)},fd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),ad=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const nice=s=>pd(s).toLocaleDateString("en-GB",{weekday:"short",day:"2-digit",month:"short"});
+const pid=p=>p.vendor.trim().toLowerCase()+"|"+p.start,pct=(a,b)=>b?(a/b*100).toFixed(1)+"%":"-",r0=n=>Math.round(n).toLocaleString("en-IN");
+let CB=null;
+function toast(m,er){const t=$("msg");t.className=er?"err":"";t.textContent=m;t.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display="none",6000)}
+function ask(m,fn){CB=fn;const t=$("msg");t.className="";t.innerHTML=e(m)+' <span class="mbtns"><button onclick="yes()">Yes</button><button class="s" onclick="$(\'msg\').style.display=\'none\'">No</button></span>';t.style.display="block"}
+function yes(){$("msg").style.display="none";CB&&CB()}
+const S={v:"home",D:null,n:{cat:"",sku:"",plant:PLANTS[0],fc:"",mn:"",pr:"P1"},cur:"",day:""};
+const newD=()=>({vendor:"",start:"",cap:0,split:["","",""],off:[],dmode:"all",sel:[],ov:{},xd:[],lines:[],act:{},custom:{}});
+
+function calc(p){reg(p);
+ const days=[];for(let i=0;i<28;i++){const s=fd(ad(pd(p.start),i));days.push({s,w:i/7|0,ok:p.dmode==="sel"?(p.sel||[]).includes(s):(pd(s).getDay()!==0&&!p.off.includes(s))})}
+ const L=p.lines.map((l,i)=>({...l,k:l.sku+"|"+l.plant,kg:SKU[l.sku].kg,i})).sort((a,b)=>PR[a.pr]-PR[b.pr]||a.i-b.i);
+ const des={},bl={},cy={},al={};
+ L.forEach(l=>{des[l.k]={};bl[l.k]=0;al[l.k]={};cy[l.k]=[0,0,0,0];const mn=+l.mn>0?Math.round(+l.mn):0,T=[0,1,2].map(w=>Math.round(l.fc*(+p.split[w]||0)/100));T.push(l.fc-T[0]-T[1]-T[2]);
+  if(mn&&T.some(x=>x>0&&x<mn)){const a3=[Math.round(l.fc*.33),Math.round(l.fc*.33)];a3.push(l.fc-a3[0]-a3[1]);const a2=[Math.round(l.fc*.5)];a2.push(l.fc-a2[0]);
+   T.splice(0,4,...(a3.every(x=>x>=mn)?[...a3,0]:a2.every(x=>x>=mn)?[a2[0],0,a2[1],0]:[l.fc,0,0,0]))}
+  for(let w=0;w<4;w++){const t=T[w];
+   const wd=days.filter(d=>d.w===w&&d.ok),n=wd.length;if(!n){cy[l.k][w]=t;continue}
+   const k=mn?Math.max(1,Math.min(n,Math.floor(t/mn))):n,ix=[...Array(k)].map((_,i)=>Math.floor(i*n/k)),b=mn&&t>=mn?mn:0,rm=t-b*k;
+   const wt=ix.map((_,i)=>Math.pow(k-i,EX[l.pr])),sm=wt.reduce((a,c)=>a+c,0),raw=wt.map(v=>rm*v/sm),fl=raw.map(Math.floor),rem=rm-fl.reduce((a,c)=>a+c,0);
+   raw.map((v,i)=>[v-fl[i],i]).sort((a,c)=>c[0]-a[0]||a[1]-c[1]).slice(0,rem).forEach(([,i])=>fl[i]++);
+   ix.forEach((x,i)=>des[l.k][wd[x].s]=b+fl[i]);}});
+ days.forEach((d,di)=>{if(di%7===0)L.forEach(l=>bl[l.k]+=cy[l.k][d.w]);if(!d.ok)return;
+  let cap=p.cap>0?p.cap:Infinity;
+  L.forEach(l=>{const want=(des[l.k][d.s]||0)+bl[l.k],a=Math.min(want,Math.floor(cap/l.kg+1e-9));al[l.k][d.s]=a;cap-=a*l.kg;bl[l.k]=want-a})});
+ const ov=p.ov||{},od={};
+ L.forEach(l=>days.forEach(d=>{const k=d.s+"|"+l.k;if(k in ov){const v=Math.max(0,Math.round(+ov[k])||0);al[l.k][d.s]=v;if(v>0)od[d.s]=1}}));
+ days.forEach(d=>{if(!d.ok&&(od[d.s]||(p.xd||[]).includes(d.s)))d.ok=true});
+ L.forEach(l=>{bl[l.k]=l.fc-days.reduce((a,d)=>a+(al[l.k][d.s]||0),0)});
+ return{days,L,al,un:bl}}
+function summ(p,c){const W=[0,1,2,3].map(()=>({pk:0,ak:0,pc:0,ac:0}));
+ c.L.forEach(l=>c.days.forEach(d=>{const a=c.al[l.k][d.s]||0,x=+p.act[d.s+"|"+l.k]||0,w=W[d.w];w.pc+=a;w.pk+=a*l.kg;w.ac+=x;w.ak+=x*l.kg}));
+ const T=W.reduce((a,w)=>({pk:a.pk+w.pk,ak:a.ak+w.ak,pc:a.pc+w.pc,ac:a.ac+w.ac}),{pk:0,ak:0,pc:0,ac:0});
+ return{W,T,F:p.lines.reduce((a,l)=>a+l.fc*SKU[l.sku].kg,0)}}
+const wk=(p,w)=>nice(fd(ad(pd(p.start),7*w)))+" - "+nice(fd(ad(pd(p.start),7*w+6)));
+function stab(p,c){const s=summ(p,c);let h='<div class="sc"><table><tr><th class="stk">Week</th><th>Plan cases</th><th>Receipt cases</th><th>Ach. % (cases)</th><th>Plan KG</th><th>Actual KG</th><th>Ach. % (KG)</th></tr>';
+ s.W.forEach((w,i)=>h+=`<tr><td class="stk">W${i+1} <small>${wk(p,i)}</small></td><td>${r0(w.pc)}</td><td>${r0(w.ac)}</td><td>${pct(w.ac,w.pc)}</td><td>${r0(w.pk)}</td><td>${r0(w.ak)}</td><td>${pct(w.ak,w.pk)}</td></tr>`);
+ return h+`<tr class="tot"><td class="stk">Month</td><td>${r0(s.T.pc)}</td><td>${r0(s.T.ac)}</td><td>${pct(s.T.ac,s.T.pc)}</td><td>${r0(s.T.pk)}</td><td>${r0(s.T.ak)}</td><td>${pct(s.T.ak,s.T.pk)}</td></tr></table></div><p class="m">Forecast total: ${r0(s.F)} KG.</p>`}
+function ptab(p,c,ed){const wd=c.days.filter(d=>d.ok),ov=p.ov||{};
+ let h='<div class="sc"><table><tr><th class="stk">SKU</th><th>Plant</th><th>Pri</th><th>Cases</th>'+wd.map(d=>`<th>W${d.w+1}<br>${nice(d.s)}</th>`).join("")+"<th>Plan total</th></tr>";
+ c.L.forEach((l,li)=>{const tot=wd.reduce((a,d)=>a+(c.al[l.k][d.s]||0),0);h+=`<tr><td class="stk">${e(l.sku)} <small>${e(SKU[l.sku].name)}</small></td><td>${e(l.plant)}</td><td>${l.pr}</td><td>${l.fc}</td>`+wd.map(d=>{const v=c.al[l.k][d.s]||0;return ed?`<td><input class="pi${(d.s+"|"+l.k) in ov?" ed":""}" type="number" min="0" inputmode="numeric" value="${v}" onchange="edP('${d.s}',${li},this.value)"></td>`:`<td>${v||""}</td>`}).join("")+`<td>${tot}</td></tr>`});
+ const kg=d=>c.L.reduce((a,l)=>a+(c.al[l.k][d.s]||0)*l.kg,0);
+ h+='<tr class="tot"><td class="stk">Total cases</td><td colspan="3"></td>'+wd.map(d=>`<td>${c.L.reduce((a,l)=>a+(c.al[l.k][d.s]||0),0)}</td>`).join("")+`<td>${c.L.reduce((a,l)=>a+wd.reduce((b,d)=>b+(c.al[l.k][d.s]||0),0),0)}</td></tr>`;
+ h+='<tr class="tot"><td class="stk">Total KG</td><td colspan="3"></td>'+wd.map(d=>`<td${p.cap>0&&kg(d)>p.cap+1e-6?' style="color:var(--r)"':""}>${r0(kg(d))}</td>`).join("")+`<td>${r0(wd.reduce((a,d)=>a+kg(d),0))}</td></tr></table></div>`;
+ const un=c.L.filter(l=>c.un[l.k]!==0);
+ if(un.length)h+=`<p class="err">${un.map(l=>e(l.sku)+" ("+e(l.plant)+"): "+(c.un[l.k]>0?c.un[l.k]+" cases not scheduled":-c.un[l.k]+" cases above forecast")).join("; ")}</p>`;
+ return h}
+function go(v){S.v=v;if(v==="new"&&!S.D)S.D=newD();render();window.scrollTo(0,0)}
+function render(){$("app").innerHTML=S.v==="new"?vNew():S.v==="act"?vAct():vHome();if(S.v==="new")pv()}
+function vHome(){const P=load(),ids=Object.keys(P);
+ return`<h1>Delivery Planner</h1><p class="m">FMCG procurement - forecast to delivery plan, and plan vs actual</p>
+ <div class="g"><button class="card" onclick="S.D=newD();go('new')"><b>1. Create delivery plan</b><span>Monthly forecast to weekly and day-wise plan by vendor, SKU priority and daily capacity</span></button>
+ <button class="card" onclick="go('act')"><b>2. Plan vs actual</b><span>Pick or upload a plan, enter daily received cases, see weekly and monthly achievement</span></button></div>
+ <h3>Saved plans (this browser)</h3><div class="p">${ids.length?ids.map(i=>`<div class="plan-row"><div><b>${e(P[i].vendor)}</b><br><small>from ${nice(P[i].start)}, ${P[i].lines.length} lines</small></div><div class="plan-acts"><button class="s" data-i="${e(i)}" onclick="edit(this.dataset.i)">Edit</button><button class="s" style="color:var(--r);border-color:var(--r)" data-i="${e(i)}" onclick="del(this.dataset.i)">Delete</button></div></div>`).join(""):'<span class="m">No saved plans yet.</span>'}</div>`}
+const edit=i=>{S.D=JSON.parse(JSON.stringify(load()[i]));go("new")},del=i=>ask("Delete this plan and its actuals?",()=>{const P=load();delete P[i];if(S.cur===i)S.cur="";store(P);render();toast("Plan deleted.")});
+const opt=(a,s)=>a.map(v=>`<option${v==s?" selected":""}>${e(v)}</option>`).join("");
+function vNew(){reg(S.D);const sl=S.D.dmode==="sel",DL=sl?S.D.sel||(S.D.sel=[]):S.D.off,D=S.D,n=S.n,w4=100-D.split.reduce((a,b)=>a+(+b||0),0),sk=SKUS.filter(r=>r[2]===n.cat);
+ return`<p><button class="s" onclick="go('home')">← Back</button></p><h2>Create delivery plan</h2>
+ <div class="p"><div class="row"><div><label>Vendor name</label><input value="${e(D.vendor)}" oninput="S.D.vendor=this.value;pv()"></div>
+ <div><label>Month start date (4 weeks from here)</label><input type="date" value="${D.start}" onchange="S.D.start=this.value;S.D.off=[];S.D.sel=[];S.D.ov={};S.D.xd=[];render()"></div>
+ <div><label>Vendor daily capacity (KG)</label><input type="number" min="0" inputmode="decimal" value="${D.cap||""}" placeholder="blank = no limit" oninput="S.D.cap=+this.value;pv()"></div></div></div>
+ <div class="p"><b>Weekly split %</b> <small>(Week 4 gets the balance)</small><div class="row split-row" style="margin-top:8px">${[0,1,2].map(i=>`<div><label>Week ${i+1} ${D.start?"<br>"+wk(D,i):""}</label><input type="number" min="0" max="100" inputmode="numeric" value="${D.split[i]}" oninput="S.D.split[${i}]=this.value;sp()"></div>`).join("")}
+ <div><label>Week 4 ${D.start?"<br>"+wk(D,3):""}</label><input id="w4" disabled value="${w4}%"></div></div></div>
+ <div class="p"><b>Delivery dates</b><div class="row" style="margin-top:8px"><div><select onchange="S.D.dmode=this.value;render()"><option value="all"${sl?"":" selected"}>All working days (Mon-Sat), except dates I exclude</option><option value="sel"${sl?" selected":""}>Only the dates I select</option></select></div></div>
+ <div class="row inline" style="margin-top:8px"><div><label>${sl?"Add delivery date (all other dates are omitted)":"Add date to exclude (Sundays are excluded automatically)"}</label><input id="dd" type="date" ${D.start?`min="${D.start}" max="${fd(ad(pd(D.start),27))}"`:"disabled"}></div><div><button class="s" onclick="addD()">Add</button></div></div>
+ <div>${DL.map(x=>`<span class="chip">${nice(x)} <button class="x" data-d="${x}" onclick="rmD(this.dataset.d)">×</button></span>`).join("")}</div></div>
+ <div class="p"><b>Add SKU forecast</b><div class="row" style="margin-top:8px"><div><label>Category</label><select onchange="S.n.cat=this.value;S.n.sku='';render()"><option value="">Select</option>${opt(CATS,n.cat)}</select></div>
+ <div><label>SKU</label><select onchange="S.n.sku=this.value"><option value="">Select</option>${sk.map(r=>`<option value="${r[0]}"${r[0]===n.sku?" selected":""}>${r[0]} - ${e(r[1])}</option>`).join("")}</select></div>
+ <div><label>Plant</label><select onchange="S.n.plant=this.value">${opt(PLANTS,n.plant)}</select></div>
+ <div><label>Monthly forecast (cases)</label><input type="number" min="1" inputmode="numeric" value="${n.fc}" oninput="S.n.fc=this.value"></div>
+ <div><label>Min cases per delivery (optional)</label><input type="number" min="0" inputmode="numeric" value="${n.mn}" oninput="S.n.mn=this.value"></div>
+ <div><label>Priority</label><select onchange="S.n.pr=this.value">${opt(["P1","P2","P3"],n.pr)}</select></div><div style="flex:0"><button onclick="addL()">Add</button></div></div>
+ ${D.lines.length?`<div class="sc" style="margin-top:10px"><table><tr><th class="stk">SKU</th><th>Plant</th><th>Pri</th><th>Forecast cases</th><th>Min cases/delivery</th><th>Case qty</th><th>Net wt/unit (KG)</th><th>KG/case</th><th></th></tr>${D.lines.map((l,i)=>{const k=SKU[l.sku];return`<tr><td class="stk">${e(l.sku)} <small>${e(k.name)}</small></td><td><select onchange="setL(${i},'plant',this.value)">${opt(PLANTS.includes(l.plant)?PLANTS:[...PLANTS,l.plant],l.plant)}</select></td><td><select onchange="setL(${i},'pr',this.value)">${opt(["P1","P2","P3"],l.pr)}</select></td><td><input type="number" min="1" inputmode="numeric" value="${l.fc}" oninput="setL(${i},'fc',this.value,1)"></td><td><input type="number" min="0" inputmode="numeric" value="${l.mn||0}" oninput="setL(${i},'mn',this.value,1)"></td><td><input type="number" min="1" inputmode="numeric" value="${k.upc}" onchange="setC(${i},'upc',this.value)"></td><td><input type="number" min="0" step="any" inputmode="decimal" value="${k.u}" onchange="setC(${i},'u',this.value)"></td><td>${k.kg}</td><td><button class="x" onclick="S.D.lines.splice(${i},1);render()">×</button></td></tr>`}).join("")}</table></div>`:""}</div>
+ <div class="p"><b>Or upload the forecast from Excel</b><p class="m">Columns: SKU Code, SKU Name, Monthly Forecast (Cases), Case Qty, Net Weight (KG per unit). Optional: Plant, Priority, Min Cases per Delivery. Where the file has no plant or priority, the selections in "Add SKU forecast" above are used. SKUs not in the master are added from the file.</p>
+ <div class="btns" style="margin-bottom:0"><label class="btn s">Upload forecast (.xlsx)<input type="file" accept=".xlsx,.xls,.csv" hidden onchange="upl(this)"></label><button class="s" onclick="tpl()">Download template</button></div></div>
+ <div id="pv"></div>`}
+function sp(){const w=100-S.D.split.reduce((a,b)=>a+(+b||0),0);$("w4").value=w+"%";pv()}
+function addD(){const v=$("dd").value,k=S.D.dmode==="sel"?"sel":"off",A=S.D[k]=S.D[k]||[];if(v&&!A.includes(v)){A.push(v);A.sort();render()}}
+function edP(d,i,v){const D=S.D,l=calc(D).L[i];D.ov=D.ov||{};D.ov[d+"|"+l.k]=Math.max(0,Math.round(+v)||0);pv()}
+function addX(){const v=$("xdi").value,D=S.D;if(!v)return;D.xd=D.xd||[];if(!D.xd.includes(v)){D.xd.push(v);D.xd.sort()}pv()}
+function rstP(){S.D.ov={};S.D.xd=[];pv()}
+function rmD(v){const k=S.D.dmode==="sel"?"sel":"off";S.D[k]=(S.D[k]||[]).filter(x=>x!==v);render()}
+function setL(i,f,v,live){const D=S.D,l=D.lines[i];
+ if(f==="fc"){if(+v>0)l.fc=Math.round(+v);if(live)return pv()}
+ if(f==="mn"){l.mn=Math.max(0,Math.round(+v)||0);if(live)return pv()}
+ if(f==="plant"){if(D.lines.some((x,j)=>j!==i&&x.sku===l.sku&&x.plant===v)){toast("This SKU already has a row for that plant.",1);return render()}l.plant=v}
+ if(f==="pr")l.pr=v;render()}
+function setC(i,f,v){const D=S.D,code=D.lines[i].sku,k=SKU[code];if(!(+v>0))return render();D.custom=D.custom||{};const o={name:k.name,upc:k.upc,u:k.u};o[f]=+v;D.custom[code]=o;const b=BASE[code];if(b&&o.upc===b.upc&&o.u===b.u)delete D.custom[code];render()}
+function addL(){const n=S.n,D=S.D;if(!n.sku||!(+n.fc>0))return toast("Select a SKU and enter forecast cases.",1);
+ if(D.lines.some(l=>l.sku===n.sku&&l.plant===n.plant))return toast("This SKU and plant is already added.",1);
+ D.lines.push({sku:n.sku,plant:n.plant,fc:Math.round(+n.fc),pr:n.pr,mn:Math.round(+n.mn)||0});n.sku="";n.fc="";render()}
+function okD(){const D=S.D,w4=100-D.split.reduce((a,b)=>a+(+b||0),0);
+ return!D.vendor.trim()?"Enter vendor name.":!D.start?"Pick the month start date.":w4<0?"Weekly split exceeds 100%.":!D.lines.length?"Add at least one SKU.":D.dmode==="sel"&&!(D.sel||[]).length?"Select at least one delivery date.":""}
+async function upl(inp){const f=inp.files[0];if(!f)return;
+ try{const wb=XLSX.read(await f.arrayBuffer()),A=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:""}),M={};
+  const hi=A.findIndex((r,i)=>i<15&&r.some(x=>/code/i.test(x))&&r.some(x=>/forecast/i.test(x)));if(hi<0)throw new Error("header row with SKU Code and Monthly Forecast not found");
+  A[hi].forEach((x,j)=>{const t=String(x),k=/forecast/i.test(t)?"fc":/min/i.test(t)?"mn":/case\s*(qty|quantity|size)|units?\s*per\s*case|pack/i.test(t)?"cq":/net|weight|wt/i.test(t)?"nw":/plant/i.test(t)?"pl":/prior/i.test(t)?"pr":/code/i.test(t)?"c":/name|desc/i.test(t)?"nm":"";if(k&&!(k in M))M[k]=j});
+  const D=S.D,n=S.n,C=D.custom=D.custom||{};let ok=0;const bad=[];
+  A.slice(hi+1).forEach(r=>{const code=String(r[M.c]??"").trim();if(!code)return;const fc=Math.round(+r[M.fc]);if(!(fc>0)){bad.push(code);return}
+   const b=BASE[code],cq=+r[M.cq],nw=+r[M.nw],hn=cq>0&&nw>0;if(!b&&!hn){bad.push(code);return}
+   if(hn&&(!b||b.upc!==cq||b.u!==nw))C[code]={name:String(r[M.nm]||(b&&b.name)||code),upc:cq,u:nw};else if(b)delete C[code];
+   const pl=PLANTS.find(x=>x.toLowerCase()===String(r[M.pl]||"").trim().toLowerCase())||n.plant,pv=String(r[M.pr]||"").trim().toUpperCase(),pr=["P1","P2","P3"].includes(pv)?pv:n.pr,ex=D.lines.find(l=>l.sku===code&&l.plant===pl);
+   const mn=Math.round(+r[M.mn])||0;if(ex){ex.fc=fc;ex.pr=pr;if(M.mn!=null)ex.mn=mn}else D.lines.push({sku:code,plant:pl,fc,pr,mn});ok++});
+  render();toast(ok+" SKU line(s) loaded"+(bad.length?". Skipped (missing forecast, or case qty / net weight for a new SKU): "+bad.join(", "):""),bad.length&&!ok)}
+ catch(x){toast("Could not read this file: "+(x.message||x),1)}}
+function tpl(){try{const wb=new ExcelJS.Workbook();mk(wb,"Forecast",[["SKU Code","SKU Name","Monthly Forecast (Cases)","Case Qty","Net Weight (KG per unit)","Plant (optional)","Priority (optional)","Min Cases per Delivery (optional)"],["BIS-101","Glucose Biscuit 100g",400,60,0.1,PLANTS[0],"P1",20]],{hd:[0]});saveWb(wb,"forecast_template.xlsx")}catch(x){toast("Could not create template: "+(x.message||x),1)}}
+function pv(){const el=$("pv");if(!el)return;const m=okD();if(m){el.innerHTML=`<p class="m">${m}</p>`;return}
+ const c=calc(S.D);el.innerHTML=`<h3>Delivery plan (cases per day)</h3><p class="m">You can edit any cell. Edited cells turn yellow and flow into the weekly summary, saved plan, Plan vs actual and the Excel. Red day totals exceed the daily capacity.</p>${ptab(S.D,c,1)}<div class="row inline" style="margin-top:10px"><div><label>Add an extra delivery date</label><input id="xdi" type="date" min="${S.D.start}" max="${fd(ad(pd(S.D.start),27))}"></div><div><button class="s" onclick="addX()">Add</button></div></div><div class="btns"><button class="s" onclick="rstP()">Reset edits</button></div><h3>Weekly summary</h3>${stab(S.D,c)}<div class="btns"><button onclick="sv()">Save plan</button><button class="s" onclick="out(S.D)">Download Excel</button><button class="s" onclick="out(S.D,1)">Share</button></div>`}
+function sv(){const D=S.D,i=pid(D),w=()=>{const P=load(),o=P[i];P[i]={...JSON.parse(JSON.stringify(D)),act:o?{...o.act,...D.act}:D.act};if(store(P)){S.cur=i;toast("Plan saved in this browser.")}};
+ load()[i]?ask("A plan for this vendor and start date exists. Replace it? (existing actuals are kept)",w):w()}
+
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],DAY=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const dlab=s=>{const d=pd(s);return String(d.getDate()).padStart(2,"0")+"-"+MON[d.getMonth()]+"-"+d.getFullYear()+" ("+DAY[d.getDay()]+")"};
+function spec(p,c,weeks){const act=(l,d)=>+p.act[d+"|"+l.k]||0,cs=[];
+ weeks.forEach(w=>{const ds=c.days.filter(d=>d.w===w),dd=ds.filter(d=>d.ok||c.L.some(l=>act(l,d.s))),W="WEEK "+(w+1),i0=cs.length;
+  cs.push({a:W,b:"TOTAL PLAN",t:"n",n:l=>dd.reduce((a,d)=>a+(c.al[l.k][d.s]||0),0)});
+  dd.forEach(d=>{const a=dlab(d.s);cs.push({a,b:"PLAN",k:"d",t:"n",n:l=>c.al[l.k][d.s]||0});cs.push({a,b:"ACTUAL",k:"d",t:"n",bl:1,n:l=>act(l,d.s)})});
+  cs.push({a:W,b:"TOTAL RECEIPT",t:"n",n:l=>ds.reduce((a,d)=>a+act(l,d.s),0)});cs.push({a:W,b:"ACHIEVEMENT %",k:"wa",t:"p",r:cs.length-1,d:i0})});
+ const m=cs.length;cs.push({a:"MONTH",b:"TOTAL PLAN",t:"n",n:l=>c.days.reduce((a,d)=>a+(c.al[l.k][d.s]||0),0)});
+ cs.push({a:"MONTH",b:"TOTAL RECEIPT",t:"n",n:l=>c.days.reduce((a,d)=>a+act(l,d.s),0)});cs.push({a:"MONTH",b:"ACHIEVEMENT %",k:"ma",t:"p",r:m+1,d:m});return cs}
+function tab(p,c,weeks){const cs=spec(p,c,weeks),q=(a,b)=>b?Math.round(a/b*1000)/10:"";
+ const rows=c.L.map(l=>{const v=cs.map(x=>x.t==="n"?x.n(l):null);return{l,v:cs.map((x,i)=>x.t==="n"?(x.bl&&!v[i]?"":v[i]):q(v[x.r],v[x.d]))}});
+ const sum=m=>{const A=cs.map(x=>x.t==="n"?c.L.reduce((a,l)=>a+x.n(l)*(m?l.kg:1),0):null);return cs.map((x,i)=>x.t==="n"?(x.bl&&!A[i]?"":Math.round(A[i]*100)/100):q(A[x.r],A[x.d]))};
+ return{cs,rows,T:sum(0),K:sum(1)}}
+function wtab(p,c,w){const t=tab(p,c,[w]),cs=t.cs,cl=x=>x.k==="wa"||x.k==="ma"?x.k:"hb",fv=(x,v)=>x.t==="p"?(v===""?"-":v+"%"):v;
+ let h='<div class="sc"><table><tr><th class="hb stk" rowspan="2">SKU</th><th class="hb" rowspan="2">Plant</th><th class="hb" rowspan="2">Pri</th>',h2="<tr>";
+ cs.forEach(x=>{if(x.k==="d"){if(x.b==="PLAN")h+=`<th class="hb c" colspan="2">${x.a}</th>`}else h+=`<th class="${cl(x)} c">${x.a}</th>`;h2+=`<th class="${cl(x)} c">${x.b}</th>`});
+ h+="</tr>"+h2+"</tr>";
+ t.rows.forEach(r=>h+=`<tr><td class="stk">${e(r.l.sku)} <small>${e(SKU[r.l.sku].name)}</small></td><td>${e(r.l.plant)}</td><td>${r.l.pr}</td>`+cs.map((x,i)=>`<td class="c ${x.k==="wa"||x.k==="ma"?x.k:""}">${fv(x,r.v[i])}</td>`).join("")+"</tr>");
+ [["Total cases",t.T],["Total KG",t.K]].forEach(([n,A])=>h+=`<tr class="tot"><td class="stk">${n}</td><td colspan="2"></td>`+cs.map((x,i)=>`<td class="c">${x.t==="p"?(A[i]===""?"-":A[i]+"%"):(A[i]===""?"":r0(A[i]))}</td>`).join("")+"</tr>");
+ return h+"</table></div>"}
+function stepDay(delta){const P=load(),p=P[S.cur];if(!p)return;const c=calc(p),idx=c.days.findIndex(d=>d.s===S.day);const nxt=idx+delta;if(nxt>=0&&nxt<c.days.length){S.day=c.days[nxt].s;S.wk=c.days[nxt].w;render()}}
+function vAct(){const P=load(),ids=Object.keys(P),p=P[S.cur];
+ let h=`<p><button class="s" onclick="go('home')">← Back</button></p><h2>Plan vs actual</h2><div class="p"><div class="row"><div><label>Saved plan</label><select onchange="S.cur=this.value;S.day='';S.wk=null;render()"><option value="">Select</option>${ids.map(i=>`<option value="${e(i)}"${i===S.cur?" selected":""}>${e(P[i].vendor)} - from ${nice(P[i].start)}</option>`).join("")}</select></div>
+ <div style="flex:0"><label class="btn s">Upload plan (.xlsx)<input type="file" accept=".xlsx" hidden onchange="imp(this)"></label></div></div></div>`;
+ if(!p)return h;const c=calc(p);if(!S.day||!c.days.some(d=>d.s===S.day)){const t=fd(new Date());S.day=c.days.some(d=>d.s===t)?t:(c.days.find(d=>d.ok)||c.days[0]).s}
+ const di=c.days.findIndex(d=>d.s===S.day);if(S.wk==null)S.wk=c.days[di].w;S.L=c.L;
+ h+=`<div class="p"><b>Enter actual receipts</b><div class="daynav" style="margin-top:8px"><div><label>Delivery date</label><select onchange="S.day=this.value;S.wk=null;render()">${c.days.map(d=>`<option value="${d.s}"${d.s===S.day?" selected":""}>W${d.w+1} ${nice(d.s)}${d.ok?"":" (off)"}</option>`).join("")}</select></div><button class="s" ${di<=0?"disabled":""} onclick="stepDay(-1)" aria-label="Previous day">‹</button><button class="s" ${di>=c.days.length-1?"disabled":""} onclick="stepDay(1)" aria-label="Next day">›</button></div>
+ <div class="sc" style="margin-top:10px"><table><tr><th class="stk">SKU</th><th>Plant</th><th>Pri</th><th>Planned cases</th><th>Actual cases</th></tr>${c.L.map((l,i)=>`<tr><td class="stk">${e(l.sku)} <small>${e(SKU[l.sku].name)}</small></td><td>${e(l.plant)}</td><td>${l.pr}</td><td>${c.al[l.k][S.day]||0}</td><td><input type="number" min="0" inputmode="numeric" value="${p.act[S.day+"|"+l.k]||""}" oninput="setA(${i},this.value)"></td></tr>`).join("")}</table></div><p class="m">Entries save automatically in this browser.</p></div>
+ <h3>Week view</h3><div class="wkbar">${[0,1,2,3].map(w=>`<button class="${w===S.wk?"":"s"}" onclick="S.wk=${w};render()">W${w+1}</button>`).join("")}</div><p class="m" style="margin:4px 0 8px">${wk(p,S.wk)}</p><div id="wk">${wtab(p,c,S.wk)}</div>
+ <div class="btns"><button onclick="shot(${S.wk})">Save week screenshot</button><button class="s" onclick="out(load()[S.cur],0,S.wk)">Download this week (Excel)</button><button class="s" onclick="out(load()[S.cur])">Download full plan (Excel)</button><button class="s" onclick="out(load()[S.cur],1)">Share full plan</button></div>
+ <h3>Weekly and monthly achievement</h3><div id="sum">${stab(p,c)}</div>`;return h}
+function setA(i,v){const P=load(),p=P[S.cur],k=S.day+"|"+S.L[i].k;if(+v>0)p.act[k]=+v;else delete p.act[k];store(P);const c=calc(p);$("sum").innerHTML=stab(p,c);$("wk").innerHTML=wtab(p,c,S.wk)}
+
+let SHOT_BLOB=null,SHOT_NAME="";
+function drawWeekPng(p,c,w){
+ const t=tab(p,c,[w]),cs=t.cs,dpr=2,pad=16,rowH=30,hdrH1=30,hdrH2=34,titleH=48;
+ const cols=[{h1:"SKU",h2:"",w:190},{h1:"Plant",h2:"",w:66},{h1:"Pri",h2:"",w:44}];
+ cs.forEach(x=>cols.push({h1:x.a,h2:x.b,k:x.k,t:x.t,w:x.k==="d"?70:96}));
+ const mc=document.createElement("canvas").getContext("2d");
+ mc.font="12px system-ui,-apple-system,Segoe UI,Roboto,sans-serif";
+ t.rows.forEach(r=>{const lbl=r.l.sku+" "+(SKU[r.l.sku]?SKU[r.l.sku].name:"");cols[0].w=Math.min(280,Math.max(cols[0].w,Math.ceil(mc.measureText(lbl).width)+18));cols[1].w=Math.max(cols[1].w,Math.ceil(mc.measureText(r.l.plant).width)+16)});
+ mc.font="bold 11px system-ui,-apple-system,Segoe UI,Roboto,sans-serif";
+ for(let i=3;i<cols.length;i++){const col=cols[i];if(col.k!=="d")col.w=Math.max(col.w,Math.ceil(mc.measureText(col.h1).width)+14);col.w=Math.max(col.w,Math.ceil(mc.measureText(col.h2).width)+14)}
+ for(let i=3;i<cols.length;i++){if(cols[i].k==="d"&&cols[i].h2==="PLAN"&&cols[i+1]){const need=Math.ceil(mc.measureText(cols[i].h1).width)+16,cur=cols[i].w+cols[i+1].w;if(need>cur){const add=Math.ceil((need-cur)/2);cols[i].w+=add;cols[i+1].w+=add}}}
+ const totalW=cols.reduce((s,x)=>s+x.w,0)+pad*2,totalH=pad*2+titleH+hdrH1+hdrH2+(t.rows.length+2)*rowH+22;
+ const cv=document.createElement("canvas");cv.width=totalW*dpr;cv.height=totalH*dpr;
+ const ctx=cv.getContext("2d");ctx.scale(dpr,dpr);
+ ctx.fillStyle="#ffffff";ctx.fillRect(0,0,totalW,totalH);
+ ctx.fillStyle="#1d2433";ctx.font="bold 16px system-ui,-apple-system,Segoe UI,Roboto,sans-serif";ctx.textAlign="left";ctx.textBaseline="middle";
+ ctx.fillText(`${p.vendor} — Week ${w+1} Plan vs Actual`,pad,pad+12);
+ ctx.fillStyle="#667085";ctx.font="12px system-ui,-apple-system,Segoe UI,Roboto,sans-serif";
+ ctx.fillText(`${wk(p,w)}   |   Daily Capacity: ${p.cap>0?r0(p.cap)+" KG/day":"No limit"}`,pad,pad+32);
+ const y0=pad+titleH,hFont="bold 11px system-ui,-apple-system,Segoe UI,Roboto,sans-serif",bFont="12px system-ui,-apple-system,Segoe UI,Roboto,sans-serif",boldFont="bold 12px system-ui,-apple-system,Segoe UI,Roboto,sans-serif";
+ const box=(bx,by,bw,bh,bg)=>{ctx.fillStyle=bg;ctx.fillRect(bx,by,bw,bh);ctx.strokeStyle="#8a8a8a";ctx.lineWidth=1;ctx.strokeRect(bx,by,bw,bh)};
+ const txt=(s,tx,ty,al,cl,fn)=>{ctx.fillStyle=cl;ctx.font=fn;ctx.textAlign=al;ctx.textBaseline="middle";ctx.fillText(s,tx,ty)};
+ const clipTxt=(s,bx,by,bw,bh,cl,fn)=>{ctx.save();ctx.beginPath();ctx.rect(bx+2,by+1,bw-4,bh-2);ctx.clip();txt(s,bx+7,by+bh/2,"left",cl,fn);ctx.restore()};
+ const hbg=k=>k==="wa"||k==="ma"?"#c55a11":"#1f4e78",cbg=(k,tot)=>k==="wa"||k==="ma"?"#f8cbad":(tot?"#e7e9ee":"#ffffff"),cfc=b=>b==="PLAN"?"#ff0000":"#000000";
+ let x=pad;
+ for(let i=0;i<cols.length;i++){const col=cols[i];
+  if(i<3){box(x,y0,col.w,hdrH1+hdrH2,"#1f4e78");txt(col.h1,x+col.w/2,y0+(hdrH1+hdrH2)/2,"center","#ffffff",hFont);x+=col.w}
+  else if(col.k==="d"&&col.h2==="PLAN"){const nxt=cols[i+1],pw=col.w+(nxt?nxt.w:0);
+   box(x,y0,pw,hdrH1,"#1f4e78");txt(col.h1,x+pw/2,y0+hdrH1/2,"center","#ffffff",hFont);
+   box(x,y0+hdrH1,col.w,hdrH2,"#1f4e78");txt(col.h2,x+col.w/2,y0+hdrH1+hdrH2/2,"center","#ffffff",hFont);
+   if(nxt){box(x+col.w,y0+hdrH1,nxt.w,hdrH2,"#1f4e78");txt(nxt.h2,x+col.w+nxt.w/2,y0+hdrH1+hdrH2/2,"center","#ffffff",hFont);x+=pw;i++}else x+=col.w}
+  else{const bg=hbg(col.k);box(x,y0,col.w,hdrH1,bg);txt(col.h1,x+col.w/2,y0+hdrH1/2,"center","#ffffff",hFont);box(x,y0+hdrH1,col.w,hdrH2,bg);txt(col.h2,x+col.w/2,y0+hdrH1+hdrH2/2,"center","#ffffff",hFont);x+=col.w}}
+ let y=y0+hdrH1+hdrH2;
+ t.rows.forEach(r=>{x=pad;const nm=SKU[r.l.sku]?SKU[r.l.sku].name:"";
+  box(x,y,cols[0].w,rowH,"#ffffff");clipTxt(`${r.l.sku} ${nm}`,x,y,cols[0].w,rowH,"#000000",bFont);x+=cols[0].w;
+  box(x,y,cols[1].w,rowH,"#ffffff");txt(r.l.plant,x+cols[1].w/2,y+rowH/2,"center","#000000",bFont);x+=cols[1].w;
+  box(x,y,cols[2].w,rowH,"#ffffff");txt(r.l.pr,x+cols[2].w/2,y+rowH/2,"center","#000000",bFont);x+=cols[2].w;
+  cs.forEach((cx,ci)=>{const col=cols[3+ci],v=r.v[ci],disp=cx.t==="p"?(v===""?"-":v+"%"):String(v===""?"":v);box(x,y,col.w,rowH,cbg(cx.k,0));txt(disp,x+col.w/2,y+rowH/2,"center",cfc(cx.b),bFont);x+=col.w});
+  y+=rowH});
+ [["Total cases",t.T],["Total KG",t.K]].forEach(([lbl,arr])=>{x=pad;const sw=cols[0].w+cols[1].w+cols[2].w;
+  box(x,y,sw,rowH,"#e7e9ee");txt(lbl,x+7,y+rowH/2,"left","#000000",boldFont);x+=sw;
+  cs.forEach((cx,ci)=>{const col=cols[3+ci],disp=cx.t==="p"?(arr[ci]===""?"-":arr[ci]+"%"):(arr[ci]===""?"":r0(arr[ci]));box(x,y,col.w,rowH,cbg(cx.k,1));txt(disp,x+col.w/2,y+rowH/2,"center",cfc(cx.b),boldFont);x+=col.w});
+  y+=rowH});
+ txt("Delivery Planner",pad,y+12,"left","#9aa3b2","11px system-ui,-apple-system,Segoe UI,Roboto,sans-serif");
+ return cv}
+function shot(w){const P=load(),p=P[S.cur];if(!p)return;const c=calc(p),cv=drawWeekPng(p,c,w);
+ SHOT_NAME=(p.vendor||"plan").replace(/[^\w-]+/g,"_")+"_"+p.start+"_week"+(w+1)+"_plan.png";
+ $("shotTitle").textContent=`Week ${w+1} Plan Screenshot`;
+ $("shotImg").src=cv.toDataURL("image/png");
+ cv.toBlob(b=>{SHOT_BLOB=b;$("shotShareBtn").style.display=canSharePng(b)?"inline-flex":"none"},"image/png");
+ $("shotModal").classList.add("open")}
+function canSharePng(b){try{return!!(b&&navigator.canShare&&navigator.canShare({files:[new File([b],SHOT_NAME,{type:"image/png"})]}))}catch(x){return false}}
+function closeShot(){$("shotModal").classList.remove("open")}
+async function dlShot(){if(!SHOT_BLOB)return;
+ try{const dl=typeof claude!=="undefined"?await claude.use("downloads"):null;
+  if(!dl){const a=document.createElement("a");a.href=URL.createObjectURL(SHOT_BLOB);a.download=SHOT_NAME;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href)},3000);return toast("Downloaded "+SHOT_NAME)}
+  await dl.save({filename:SHOT_NAME,data:SHOT_BLOB});toast("Saved "+SHOT_NAME)}
+ catch(x){toast("Could not save screenshot: "+((x&&x.message)||x),1)}}
+async function shShot(){if(!SHOT_BLOB||!navigator.share)return;
+ try{const f=new File([SHOT_BLOB],SHOT_NAME,{type:"image/png"});await navigator.share({files:[f],title:SHOT_NAME})}
+ catch(x){if(x&&(x.name==="AbortError"||x.code==="declined"))return;toast("Share failed: "+((x&&x.message)||x),1)}}
+
+const BLUE="FF1F4E78",GREEN="FF2E7D32",ORANGE="FFC55A11",thin={style:"thin",color:{argb:"FF8A8A8A"}},BD={top:thin,left:thin,bottom:thin,right:thin},sol=a=>({type:"pattern",pattern:"solid",fgColor:{argb:a}});
+function mk(wb,name,A,o){const ws=wb.addWorksheet(name),nc=Math.max(...A.map(r=>r.length)),hd=o.hd||[],hl=hd[hd.length-1],bs=o.bs||0;A.forEach(r=>ws.addRow(r));
+ for(let j=0;j<nc;j++){let w=8;A.forEach((r,i)=>{if(i<bs||(hd.includes(i)&&i!==hl&&j>=(o.fx||0)))return;const v=r[j];if(v!==""&&v!=null)w=Math.max(w,String(v).length+3)});ws.getColumn(j+1).width=Math.min(w,42)}
+ A.forEach((r,i)=>{if(i<bs){if(r.length){const c=ws.getRow(i+1).getCell(1);c.font={bold:true,size:i?11:14}}return}
+  for(let j=0;j<r.length;j++){const c=ws.getRow(i+1).getCell(j+1),v=r[j];c.border=BD;
+   if(hd.includes(i)){c.fill=sol(o.fill?o.fill(j):BLUE);c.font={bold:true,color:{argb:"FFFFFFFF"}};c.alignment={horizontal:"center",vertical:"middle",wrapText:true}}
+   else{if((o.tot||[]).includes(i)){c.font={bold:true,color:{argb:(o.fc&&o.fc(j))||"FF000000"}};c.fill=sol((o.tint&&o.tint(j))||"FFE7E9EE")}else{if(o.tint&&o.tint(j))c.fill=sol(o.tint(j));if(o.fc&&o.fc(j))c.font={color:{argb:o.fc(j)}}}
+    c.alignment={horizontal:typeof v==="number"?"center":"left",vertical:"middle"};if((o.pc||[]).includes(j)&&typeof v==="number")c.numFmt='0.0"%"'}}});
+ (o.mg||[]).forEach(m=>ws.mergeCells(m[0]+1,m[1]+1,m[2]+1,m[3]+1));if(o.fz)ws.views=[{state:"frozen",xSplit:o.fz[0],ySplit:o.fz[1]}];return ws}
+function pva(wb,name,p,c,s,weeks){const t=tab(p,c,weeks),cs=t.cs,F=7,r2=n=>Math.round(n*100)/100,fc=p.lines.reduce((a,l)=>a+l.fc,0),
+ H1=["SKU Code","SKU Name","Category","Plant","Priority","KG per Case","Forecast Cases",...cs.map(x=>x.k==="d"&&x.b==="ACTUAL"?"":x.a)],H2=["","","","","","","",...cs.map(x=>x.b)],
+ body=t.rows.map(r=>[r.l.sku,SKU[r.l.sku].name,SKU[r.l.sku].cat,r.l.plant,r.l.pr,r.l.kg,r.l.fc,...r.v]),n=body.length,tr=(lab,A,ft)=>[lab,"","","","","",ft,...A],
+ A=[["Vendor: "+p.vendor],["Start date: "+p.start+"   Daily capacity (KG): "+(p.cap||"no limit")],[],H1,H2,...body,tr("TOTAL CASES",t.T,fc),tr("TOTAL KG",t.K,r2(s.F))],mg=[];
+ for(let j=0;j<F;j++)mg.push([3,j,4,j]);cs.forEach((x,i)=>{if(x.k==="d"&&x.b==="PLAN")mg.push([3,F+i,3,F+i+1])});
+ const col=j=>j<F?null:cs[j-F].k;
+ mk(wb,name,A,{bs:3,hd:[3,4],fx:F,mg,tot:[5+n,6+n],fz:[2,5],fc:j=>j>=F&&cs[j-F].b==="PLAN"?"FFFF0000":null,fill:j=>col(j)==="wa"||col(j)==="ma"?ORANGE:BLUE,tint:j=>col(j)==="wa"||col(j)==="ma"?"FFF8CBAD":null,pc:cs.map((x,i)=>x.t==="p"?F+i:-1).filter(i=>i>=0)})}
+function buildWb(p,wk){const c=calc(p),s=summ(p,c),wb=new ExcelJS.Workbook(),q=(a,b)=>b?Math.round(a/b*1000)/10:"",r2=n=>Math.round(n*100)/100,V=["Vendor: "+p.vendor];
+ if(wk!=null){pva(wb,"Week "+(wk+1)+" Plan vs Actual",p,c,s,[wk]);return wb}
+ mk(wb,"Setup",[["Vendor",p.vendor],["Start Date",p.start],["Daily Capacity (KG)",p.cap],["Week Split %",...p.split.map(Number)],["Off Dates",p.off.join(",")],["Delivery Dates Mode",p.dmode==="sel"?"selected":"all"],["Selected Dates",(p.sel||[]).join(",")],[],["SKU Code","Priority","Plant","Forecast Cases","SKU Name","Case Qty","Net Weight (KG per unit)","Min Cases per Delivery"],...p.lines.map(l=>[l.sku,l.pr,l.plant,l.fc,SKU[l.sku].name,SKU[l.sku].upc,SKU[l.sku].u,l.mn||0])],{hd:[8]});
+ pva(wb,"Plan vs Actual",p,c,s,[0,1,2,3]);
+ const W=[...s.W.map((w,i)=>["W"+(i+1),wk_(p,i),w.pc,w.ac,q(w.ac,w.pc),r2(w.pk),r2(w.ak),q(w.ak,w.pk),q(w.pk,s.F),q(w.ak,s.F)]),["Month","",s.T.pc,s.T.ac,q(s.T.ac,s.T.pc),r2(s.T.pk),r2(s.T.ak),q(s.T.ak,s.T.pk),q(s.T.pk,s.F),q(s.T.ak,s.F)]];
+ mk(wb,"Weekly Summary",[V,[],["Week","Dates","Plan Cases","Receipt Cases","Achievement % (Cases)","Plan KG","Actual KG","Achievement % (KG)","Plan % of Month (KG)","Actual % of Month (KG)"],...W,[],["Forecast KG",r2(s.F)]],{bs:2,hd:[2],tot:[7],pc:[4,7,8,9],fill:j=>j===4||j===7?GREEN:BLUE,tint:j=>j===4||j===7?"FFE8F5E9":null});
+ return wb}
+const wk_=wk;
+async function saveWb(wb,nm,share){
+ try{if(typeof ExcelJS==="undefined")throw new Error("Excel library did not load");
+  const buf=await wb.xlsx.writeBuffer(),blob=new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+  if(share&&navigator.canShare){const f=new File([blob],nm,{type:blob.type});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],title:nm});return}}
+  const dl=typeof claude!=="undefined"?await claude.use("downloads"):null;
+  if(!dl){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nm;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href)},3000);return toast("Downloaded "+nm)}
+  await dl.save({filename:nm,data:blob});toast("Saved "+nm)}
+ catch(x){if(x&&(x.name==="AbortError"||x.code==="declined"))return;toast("Download failed: "+((x&&(x.code||x.message))||x),1)}}
+async function out(p,share,wkn){if(!p)return toast("Nothing to download yet.",1);
+ try{await saveWb(buildWb(p,wkn),(p.vendor||"plan").replace(/[^\w-]+/g,"_")+"_"+p.start+(wkn!=null?"_week"+(wkn+1):"")+".xlsx",share)}catch(x){toast("Download failed: "+(x.message||x),1)}}
+async function imp(inp){const f=inp.files[0];if(!f)return;
+ try{const wb=XLSX.read(await f.arrayBuffer()),g=n=>XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,defval:""}),s=g("Setup"),m={};s.slice(0,12).forEach(r=>m[r[0]]=r);
+  const i=s.findIndex(r=>r[0]==="SKU Code"),p={vendor:m["Vendor"][1],start:m["Start Date"][1],cap:+m["Daily Capacity (KG)"][1]||0,split:[1,2,3].map(j=>+m["Week Split %"][j]||0),off:String(m["Off Dates"][1]).split(",").filter(Boolean),dmode:(m["Delivery Dates Mode"]||[])[1]==="selected"?"sel":"all",sel:String((m["Selected Dates"]||[])[1]||"").split(",").filter(Boolean),lines:[],act:{},ov:{},xd:[]};
+  p.custom={};s.slice(i+1).forEach(r=>{const b=BASE[r[0]],cq=+r[5],nw=+r[6];if(cq>0&&nw>0&&(!b||b.upc!==cq||b.u!==nw))p.custom[r[0]]={name:String(r[4]||r[0]),upc:cq,u:nw}});reg(p);s.slice(i+1).forEach(r=>{if(SKU[r[0]])p.lines.push({sku:r[0],pr:r[1],plant:r[2],fc:+r[3],mn:Math.round(+r[7])||0})});
+  const P0=g("Plan vs Actual"),h1=P0.findIndex(r=>r[0]==="SKU Code");
+  if(h1>=0){const H1=P0[h1],H2=P0[h1+1];H2.forEach((x,j)=>{if(x!=="ACTUAL")return;const mt=String(H1[j-1]||H1[j]).match(/^(\d{2})-([A-Za-z]{3})-(\d{4})/);if(!mt)return;const d=mt[3]+"-"+String(MON.indexOf(mt[2])+1).padStart(2,"0")+"-"+mt[1];
+   P0.slice(h1+2).forEach(r=>{if(SKU[r[0]]&&+r[j]>0)p.act[d+"|"+r[0]+"|"+r[3]]=+r[j]})});
+   const c0=calc(p),iso=t=>{const mt=String(t).match(/^(\d{2})-([A-Za-z]{3})-(\d{4})/);return mt?mt[3]+"-"+String(MON.indexOf(mt[2])+1).padStart(2,"0")+"-"+mt[1]:""};
+   H2.forEach((x,j)=>{if(x!=="PLAN")return;const d=iso(H1[j]),day=c0.days.find(z=>z.s===d);if(!day)return;if(!day.ok&&!p.xd.includes(d))p.xd.push(d);
+    P0.slice(h1+2).forEach(r=>{const l=c0.L.find(z=>z.sku===r[0]&&z.plant===r[3]);if(!l)return;const v=Math.round(+r[j])||0;if(v!==(c0.al[l.k][d]||0))p.ov[d+"|"+l.k]=v})})}
+  else if(wb.Sheets["Actuals"]){const A=g("Actuals"),h=A.findIndex(r=>r[0]==="Date");A.slice(h+1).forEach(r=>{if(r[0]&&+r[3])p.act[r[0]+"|"+r[1]+"|"+r[2]]=+r[3]})}
+  if(!p.vendor||!p.start||!p.lines.length)throw 0;const k=pid(p),w=()=>{const P=load();P[k]=p;if(store(P)){S.cur=k;S.day="";S.wk=null;render();toast("Plan loaded.")}};
+  load()[k]?ask("This plan already exists here. Replace it with the uploaded file?",w):w()}catch(x){toast("Could not read this file. Please upload an Excel exported from this app.",1)}}
+render();
+</script></body></html>
